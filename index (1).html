@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="EndeX File Store — a simple space to organize and manage your files.">
+  <title>EndeX File Store</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--sidebar:#0e1829;--panel:#111e31;--panel2:#16263d;--line:rgba(190,210,235,.12);--text:#edf3fc;--muted:#9aabc2;--accent:#65d6c5;--blue:#82aaff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+    aside{background:var(--sidebar);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 10px 34px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:.03em}
+    .logo{width:36px;height:36px;border-radius:12px;background:var(--accent);color:#07151b;display:grid;place-items:center;font-size:20px;font-weight:900}
+    .brand small{display:block;color:var(--accent);font-size:10px;letter-spacing:.15em}
+    .nav-label{padding:10px 12px;color:#71839d;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;margin:3px 0;border-radius:10px;text-decoration:none;color:#aebdd1;font-size:14px}
+    .nav a.active,.nav a:hover{background:rgba(101,214,197,.1);color:var(--accent)}
+    .nav-icon{width:20px;text-align:center;font-size:17px}.storage{margin-top:auto;padding:17px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+    .storage-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.track{height:6px;background:#26364d;border-radius:20px;margin:12px 0 8px;overflow:hidden}.track span{display:block;width:38%;height:100%;background:var(--accent);border-radius:20px}.storage p{margin:0;color:var(--muted);font-size:11px}
+    main{min-width:0;padding:30px clamp(20px,4vw,56px) 50px;max-width:1500px;width:100%;margin:0 auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:44px}
+    .crumb{color:var(--muted);font-size:13px}.crumb b{color:var(--text);font-weight:600}
+    .top-actions{display:flex;align-items:center;gap:12px}.avatar{width:36px;height:36px;border-radius:50%;background:#263d55;color:var(--accent);display:grid;place-items:center;font-weight:800}
+    .welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}.welcome h1{font-size:clamp(28px,4vw,38px);line-height:1.15;letter-spacing:-.04em;margin:0}.welcome p{margin:9px 0 0;color:var(--muted)}
+    .btn{border:0;border-radius:10px;padding:11px 17px;background:var(--accent);color:#07191a;font-weight:800;box-shadow:0 6px 22px rgba(101,214,197,.12)}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+    .upload{border:1.5px dashed rgba(101,214,197,.45);border-radius:17px;background:linear-gradient(115deg,rgba(101,214,197,.08),rgba(130,170,255,.045));padding:30px 20px;text-align:center;transition:.2s}
+    .upload.drag{background:rgba(101,214,197,.14);border-color:var(--accent)}.upload-symbol{width:48px;height:48px;border-radius:15px;background:rgba(101,214,197,.13);display:grid;place-items:center;margin:0 auto 12px;font-size:23px;color:var(--accent)}
+    .upload h2{font-size:17px;margin:0 0 4px}.upload p{font-size:13px;color:var(--muted);margin:0 0 16px}.upload .hint{display:block;margin-top:12px;font-size:11px;color:#7588a2}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 15px}.section-head h2{font-size:18px;margin:0}.section-head a{color:var(--accent);text-decoration:none;font-size:13px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.stat{padding:17px 18px;border:1px solid var(--line);background:var(--panel);border-radius:14px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:4px}
+    .toolbar{display:flex;gap:12px;align-items:center}.search{width:min(260px,42vw);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--text);outline:none}.search:focus{border-color:var(--accent)}
+    .file-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}.file-row{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 1fr 42px;align-items:center;gap:12px;padding:13px 17px;border-bottom:1px solid var(--line);font-size:13px}.file-row:last-child{border-bottom:0}.file-row.header{color:#8294ac;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.015)}
+    .file-name{display:flex;align-items:center;gap:11px;min-width:0}.file-icon{width:36px;height:36px;border-radius:10px;background:#20334c;display:grid;place-items:center;font-size:17px;flex:none}.file-name strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}.file-name small{display:block;color:var(--muted);font-size:11px}.muted{color:var(--muted)}.more{background:none;border:0;color:var(--muted);font-size:20px}
+    .empty{padding:28px;text-align:center;color:var(--muted);display:none}
+    footer{margin-top:32px;color:#71839b;font-size:12px;text-align:center}footer a{color:var(--accent);text-decoration:none}
+    #fileInput{display:none}
+    @media(max-width:850px){.app{grid-template-columns:1fr}aside{padding:14px 18px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 12px}.nav-label,.storage{display:none}.nav{display:flex;gap:5px;overflow:auto}.nav a{white-space:nowrap;padding:8px 10px}.nav a span:last-child{display:none}main{padding-top:24px}.topbar{margin-bottom:30px}}
+    @media(max-width:580px){.welcome{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.file-row{grid-template-columns:minmax(150px,2fr) 65px 32px}.file-row>*:nth-child(3){display:none}.file-row.header>*:nth-child(3){display:none}.toolbar{width:100%}.search{width:100%}.section-head{align-items:flex-start;flex-direction:column}.topbar{margin-bottom:25px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a class="brand" href="#"><span class="logo">E</span><span>EndeX<small>FILE STORE</small></span></a>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <a class="active" href="#"><span class="nav-icon">▦</span><span>My Files</span></a>
+      <a href="#recent"><span class="nav-icon">◷</span><span>Recent</span></a>
+      <a href="#shared"><span class="nav-icon">♧</span><span>Shared</span></a>
+      <a href="#starred"><span class="nav-icon">☆</span><span>Starred</span></a>
+      <a href="#trash"><span class="nav-icon">⌫</span><span>Trash</span></a>
+    </nav>
+    <div class="storage">
+      <div class="storage-head"><span>Storage used</span><strong>38%</strong></div>
+      <div class="track"><span></span></div>
+      <p>3.8 GB of 10 GB used</p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="crumb">Workspace <span class="muted">/</span> <b>My Files</b></div>
+      <div class="top-actions"><span class="muted" style="font-size:13px">Welcome</span><div class="avatar">E</div></div>
+    </div>
+
+    <div class="welcome">
+      <div><h1>Your files, in one place.</h1><p>Store, organize, and access your files with ease.</p></div>
+      <button class="btn" id="topUpload">＋ Upload files</button>
+    </div>
+
+    <section class="upload" id="dropZone">
+      <div class="upload-symbol">↑</div>
+      <h2>Drop your files here</h2>
+      <p>Drag and drop files to add them to your workspace.</p>
+      <button class="btn secondary" id="chooseFiles">Browse files</button>
+      <span class="hint">Select files from your device · Demo preview only</span>
+    </section>
+    <input type="file" id="fileInput" multiple>
+
+    <div class="stats">
+      <div class="stat"><span>Total files</span><strong id="totalFiles">04</strong></div>
+      <div class="stat"><span>Folders</span><strong>03</strong></div>
+      <div class="stat"><span>Storage used</span><strong>3.8 GB</strong></div>
+    </div>
+
+    <div class="section-head" id="recent">
+      <h2>Recent files</h2>
+      <div class="toolbar"><input class="search" id="search" type="search" placeholder="⌕  Search files..."></div>
+    </div>
+    <div class="file-table">
+      <div class="file-row header"><div>Name</div><div>Size</div><div>Modified</div><div></div></div>
+      <div id="fileList">
+        <div class="file-row" data-name="Project-Overview.pdf"><div class="file-name"><span class="file-icon">📕</span><div><strong>Project-Overview.pdf</strong><small>PDF document</small></div></div><span class="muted">2.4 MB</span><span class="muted">Today</span><button class="more" aria-label="More options">···</button></div>
+        <div class="file-row" data-name="Brand-Assets.zip"><div class="file-name"><span class="file-icon">📦</span><div><strong>Brand-Assets.zip</strong><small>Archive</small></div></div><span class="muted">18.6 MB</span><span class="muted">Yesterday</span><button class="more" aria-label="More options">···</button></div>
+        <div class="file-row" data-name="Meeting-Notes.docx"><div class="file-name"><span class="file-icon">📘</span><div><strong>Meeting-Notes.docx</strong><small>Word document</small></div></div><span class="muted">840 KB</span><span class="muted">Dec 12, 2026</span><button class="more" aria-label="More options">···</button></div>
+        <div class="file-row" data-name="Dashboard-Preview.png"><div class="file-name"><span class="file-icon">🖼️</span><div><strong>Dashboard-Preview.png</strong><small>Image</small></div></div><span class="muted">1.2 MB</span><span class="muted">Dec 10, 2026</span><button class="more" aria-label="More options">···</button></div>
+      </div>
+      <div class="empty" id="emptyState">No matching files found.</div>
+    </div>
+    <footer>© <span id="year"></span> EndeX File Store · <a href="privacy.html">Privacy Policy</a></footer>
+  </main>
+</div>
+<script>
+  const input = document.getElementById('fileInput');
+  const list = document.getElementById('fileList');
+  const drop = document.getElementById('dropZone');
+  const count = document.getElementById('totalFiles');
+  const search = document.getElementById('search');
+  let added = 0;
+
+  function openPicker(){ input.click(); }
+  document.getElementById('chooseFiles').addEventListener('click', openPicker);
+  document.getElementById('topUpload').addEventListener('click', openPicker);
+
+  function iconFor(file){
+    const ext = file.name.split('.').pop().toLowerCase();
+    if(['png','jpg','jpeg','gif','webp','svg'].includes(ext)) return '🖼️';
+    if(['pdf'].includes(ext)) return '📕';
+    if(['zip','rar','7z'].includes(ext)) return '📦';
+    if(['doc','docx','txt'].includes(ext)) return '📘';
+    if(['mp4','mov','mkv'].includes(ext)) return '🎬';
+    if(['mp3','wav'].includes(ext)) return '🎵';
+    return '📄';
+  }
+  function readableSize(bytes){
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(1) + ' MB';
+  }
+  function addFiles(files){
+    [...files].forEach(file => {
+      const row = document.createElement('div');
+      row.className = 'file-row';
+      row.dataset.name = file.name;
+      const name = document.createElement('div'); name.className = 'file-name';
+      const ico = document.createElement('span'); ico.className = 'file-icon'; ico.textContent = iconFor(file);
+      const info = document.createElement('div');
+      const strong = document.createElement('strong'); strong.textContent = file.name;
+      const small = document.createElement('small'); small.textContent = file.type || 'File';
+      info.append(strong, small); name.append(ico, info);
+      const size = document.createElement('span'); size.className = 'muted'; size.textContent = readableSize(file.size);
+      const date = document.createElement('span'); date.className = 'muted'; date.textContent = 'Just now';
+      const more = document.createElement('button'); more.className = 'more'; more.textContent = '···'; more.setAttribute('aria-label','More options');
+      row.append(name,size,date,more); list.prepend(row); added++;
+    });
+    count.textContent = String(4 + added).padStart(2,'0');
+    filterFiles();
+  }
+  input.addEventListener('change', e => { addFiles(e.target.files); input.value = ''; });
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault();drop.classList.add('drag');}));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault();drop.classList.remove('drag');}));
+  drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  function filterFiles(){
+    const term = search.value.toLowerCase();
+    let visible = 0;
+    [...list.children].forEach(row => {
+      const match = row.dataset.name.toLowerCase().includes(term);
+      row.style.display = match ? 'grid' : 'none';
+      if(match) visible++;
+    });
+    document.getElementById('emptyState').style.display = visible ? 'none' : 'block';
+  }
+  search.addEventListener('input', filterFiles);
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
